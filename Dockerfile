@@ -1,4 +1,4 @@
-FROM public.ecr.aws/docker/library/php:8.3-apache
+FROM mirror.gcr.io/library/php:8.3-apache
 
 # Устанавливаем расширение PDO MySQL и включаем поддержку .htaccess.
 RUN docker-php-ext-install pdo_mysql \
@@ -12,7 +12,7 @@ RUN sed -ri "s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g" /etc/apache2/sites-avail
 WORKDIR /var/www/html
 
 # Composer используется внутри контейнера — устанавливать его в Windows не нужно.
-COPY --from=public.ecr.aws/docker/library/composer:2 /usr/bin/composer /usr/bin/composer
+COPY --from=mirror.gcr.io/library/composer:2 /usr/bin/composer /usr/bin/composer
 
 COPY composer.json ./
 RUN composer install --no-interaction --prefer-dist --no-progress
