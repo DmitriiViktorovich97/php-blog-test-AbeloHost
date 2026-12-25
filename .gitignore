@@ -1,0 +1,19 @@
+# Переменные окружения
+.env
+.env.*
+!.env.example
+
+# Зависимости Composer
+/vendor/
+
+# Кэш и журналы приложения
+/storage/cache/*
+!/storage/cache/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+
+# Временные файлы ОС и редакторов
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
