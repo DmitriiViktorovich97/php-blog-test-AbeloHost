@@ -21,7 +21,8 @@ RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 COPY --from=mirror.gcr.io/library/composer:2 /usr/bin/composer /usr/bin/composer
 
 COPY composer.json ./
-RUN composer install --no-interaction --prefer-dist --no-progress
+RUN composer config -g repos.packagist composer https://mirrors.aliyun.com/composer/ \
+    && composer install --no-interaction --prefer-dist --no-progress --optimize-autoloader
 
 COPY . .
 

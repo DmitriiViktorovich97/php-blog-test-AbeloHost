@@ -4,62 +4,87 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Controllers\ArticleController;
+use App\Controllers\CategoryController;
+use App\Controllers\HomeController;
+use App\Database\Connection;
+use App\Repositories\ArticleRepository;
+use App\Repositories\CategoryRepository;
 use Smarty\Smarty;
+use Throwable;
 
 final class Bootstrap
 {
     public function run(): void
     {
-        $smarty = new Smarty();
+        $this->sendSecurityHeaders();
 
-        // Все пути задаём относительно корня проекта.
-        $root = dirname(__DIR__);
+        try {
+            $root = dirname(__DIR__);
+            $smarty = new Smarty();
+            $smarty->setTemplateDir($root . '/resources/templates');
+            $smarty->setCompileDir($root . '/storage/compile');
+            $smarty->setCacheDir($root . '/storage/cache');
+            $smarty->setConfigDir($root . '/config');
 
-        $smarty->setTemplateDir($root . '/resources/templates');
-        $smarty->setCompileDir($root . '/storage/compile');
-        $smarty->setCacheDir($root . '/storage/cache');
-        $smarty->setConfigDir($root . '/config');
+            $pdo = Connection::create();
+            $view = new View($smarty);
+            $categories = new CategoryRepository($pdo);
+            $articles = new ArticleRepository($pdo);
 
-        // Демонстрационные материалы для главной страницы блога.
-        // Позже эти данные будут поступать из базы данных.
-        $posts = [
-            [
-                'slug' => 'everyday-carry',
-                'title' => 'Вещи, которые делают повседневную жизнь проще',
-                'date' => '25 декабря 2026',
-                'excerpt' => 'Небольшие полезные находки, продуманные детали и практичные решения, которые помогают каждый день.',
-                'image' => 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85',
-                'imageAlt' => 'Городской рюкзак для повседневных вещей',
-            ],
-            [
-                'slug' => 'people-and-technology',
-                'title' => 'Человек и технологии: что меняется вокруг нас',
-                'date' => '22 декабря 2026',
-                'excerpt' => 'Разбираемся в новых привычках, интересных разработках и технологиях, которые постепенно входят в нашу жизнь.',
-                'image' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85',
-                'imageAlt' => 'Портрет человека',
-            ],
-            [
-                'slug' => 'coffee-break',
-                'title' => 'Искусство небольших перерывов',
-                'date' => '18 декабря 2026',
-                'excerpt' => 'Почему иногда полезно остановиться, переключиться и посмотреть на привычные задачи немного иначе.',
-                'image' => 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85',
-                'imageAlt' => 'Кофе и кофейные зёрна',
-            ],
-        ];
+            $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+            $path = rtrim($path, '/') ?: '/';
 
-        $categories = [
-            ['id' => 1, 'name' => 'Категория 1', 'slug' => 'category-1', 'posts' => $posts],
-            ['id' => 2, 'name' => 'Категория 2', 'slug' => 'category-2', 'posts' => $posts],
-            ['id' => 3, 'name' => 'Категория 3', 'slug' => 'category-3', 'posts' => $posts],
-            ['id' => 4, 'name' => 'Категория 4', 'slug' => 'category-4', 'posts' => $posts],
-        ];
+            if ($path === '/') {
+                (new HomeController($categories, $view))->index();
+                return;
+            }
 
-        $smarty->assign('pageTitle', 'Блог AbeloHost');
-        $smarty->assign('categories', $categories);
-        $smarty->assign('currentYear', date('Y'));
+            if (preg_match('#^/category/([a-z0-9-]+)$#', $path, $matches)) {
+                (new CategoryController($categories, $articles, $view))->show($matches[1]);
+                return;
+            }
 
-        $smarty->display('home.tpl');
+            if (preg_match('#^/article/([a-z0-9-]+)$#', $path, $matches)) {
+                (new ArticleController($articles, $view))->show($matches[1]);
+                return;
+            }
+
+            http_response_code(404);
+            $view->render('404.tpl', ['pageTitle' => 'Страница не найдена']);
+        } catch (Throwable $exception) {
+            error_log($exception->__toString());
+            http_response_code(500);
+            if (getenv('APP_DEBUG') === '1' && getenv('APP_ENV') !== 'production') {
+                echo 'Внутренняя ошибка: ' . htmlspecialchars(
+                        $exception->getMessage(),
+                        ENT_QUOTES | ENT_SUBSTITUTE,
+                        'UTF-8'
+                    );
+                return;
+            }
+
+            echo 'Внутренняя ошибка сервера. Проверьте подключение к базе данных и логи приложения.';
+        }
+    }
+
+    private function sendSecurityHeaders(): void
+    {
+        if (headers_sent()) {
+            return;
+        }
+
+        header('Content-Type: text/html; charset=UTF-8');
+        header('X-Content-Type-Options: nosniff');
+        header('X-Frame-Options: DENY');
+        header('Referrer-Policy: strict-origin-when-cross-origin');
+        header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+        header(
+            "Content-Security-Policy: default-src 'self'; "
+            . "base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; "
+            . "img-src 'self' https: data:; "
+            . "style-src 'self' https://cdn.jsdelivr.net; "
+            . "script-src 'self'"
+        );
     }
 }
