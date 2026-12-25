@@ -33,19 +33,9 @@ final class Bootstrap
             $categories = new CategoryRepository($pdo);
             $articles = new ArticleRepository($pdo);
 
-            $router = new Router();
-
-            $router->get('/', static function () use ($categories, $view): void {
-                (new HomeController($categories, $view))->index();
-            });
-
-            $router->get('/category/{slug}', static function (string $slug) use ($categories, $articles, $view): void {
-                (new CategoryController($categories, $articles, $view))->show($slug);
-            });
-
-            $router->get('/article/{slug}', static function (string $slug) use ($articles, $view): void {
-                (new ArticleController($articles, $view))->show($slug);
-            });
+            $router         = new Router();
+            $registerRoutes = require $root . '/routes/web.php';
+            $registerRoutes($router, $categories, $articles, $view);
 
             $router->dispatch(
                 $_SERVER['REQUEST_METHOD'] ?? 'GET',

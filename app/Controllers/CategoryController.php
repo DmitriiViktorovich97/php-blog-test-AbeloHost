@@ -41,7 +41,7 @@ final class CategoryController
             return;
         }
 
-        $pagination = $this->articles->paginateByCategory((int) $category["id"], $sort, $page);
+        $pagination = $this->articles->paginateByCategory($category->id, $sort, $page);
 
         if ($page > $pagination["pages"])
         {
@@ -51,7 +51,7 @@ final class CategoryController
         }
 
         $this->view->render("category.tpl", [
-            "pageTitle"  => $category["name"],
+            "pageTitle"  => $category->name,
             "category"   => $category,
             "articles"   => $pagination["items"],
             "pagination" => $pagination,

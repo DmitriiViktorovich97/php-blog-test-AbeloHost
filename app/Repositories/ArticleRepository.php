@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Models\Article;
+use App\Models\Category;
 use PDO;
 
 final class ArticleRepository
 {
     public function __construct(private readonly PDO $pdo) {}
 
+    /** @return Article[] */
     public function findLatestByCategory(int $categoryId, int $limit = 3): array
     {
         $statement = $this->pdo->prepare(
@@ -25,9 +28,15 @@ final class ArticleRepository
         $statement->bindValue("limit", $limit, PDO::PARAM_INT);
         $statement->execute();
 
-        return $statement->fetchAll();
+        return array_map(
+            static fn (array $row): Article => Article::fromArray($row),
+            $statement->fetchAll()
+        );
     }
 
+    /**
+     * @return array{items: Article[], total: int, pages: int, currentPage: int}
+     */
     public function paginateByCategory(
         int $categoryId, string $sort, int $page, int $perPage = 6
     ): array
@@ -71,23 +80,26 @@ final class ArticleRepository
         $statement->execute();
 
         return [
-            "items"       => $statement->fetchAll(),
-            "total"       => $total,
-            "pages"       => $pages,
+            "items" => array_map(
+                static fn (array $row): Article => Article::fromArray($row),
+                $statement->fetchAll()
+            ),
+            "total" => $total,
+            "pages" => $pages,
             "currentPage" => $page,
         ];
     }
 
-    public function findPublishedBySlug(string $slug): ?array
+    public function findPublishedBySlug(string $slug): ?Article
     {
         $statement = $this->pdo->prepare(
             'SELECT a.id, a.title, a.slug, a.description, a.content, a.image, a.published_at, a.views
              FROM articles a WHERE a.slug = :slug AND a.status = "published" LIMIT 1'
         );
-
         $statement->execute(["slug" => $slug]);
         $article = $statement->fetch();
-        return $article ?: null;
+
+        return $article ? Article::fromArray($article) : null;
     }
 
     public function incrementViews(int $articleId): void
@@ -96,6 +108,7 @@ final class ArticleRepository
         $statement->execute(["id" => $articleId]);
     }
 
+    /** @return Article[] */
     public function findRelated(int $articleId, int $limit = 3): array
     {
         $statement = $this->pdo->prepare(
@@ -114,9 +127,14 @@ final class ArticleRepository
         $statement->bindValue("excluded_id", $articleId, PDO::PARAM_INT);
         $statement->bindValue("limit", $limit, PDO::PARAM_INT);
         $statement->execute();
-        return $statement->fetchAll();
+
+        return array_map(
+            static fn (array $row): Article => Article::fromArray($row),
+            $statement->fetchAll()
+        );
     }
 
+    /** @return Category[] */
     public function findCategories(int $articleId): array
     {
         $statement = $this->pdo->prepare(
@@ -126,6 +144,10 @@ final class ArticleRepository
         );
 
         $statement->execute(["article_id" => $articleId]);
-        return $statement->fetchAll();
+
+        return array_map(
+            static fn (array $row): Category => Category::fromArray($row),
+            $statement->fetchAll()
+        );
     }
 }

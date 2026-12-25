@@ -29,17 +29,17 @@ final class ArticleController
             return;
         }
 
-        if ($this->shouldCountView((int) $article["id"]))
+        if ($this->shouldCountView($article->id))
         {
-            $this->articles->incrementViews((int) $article["id"]);
-            $article["views"] = (int) $article["views"] + 1;
+            $this->articles->incrementViews($article->id);
+            $article->views++;
         }
 
         $this->view->render("article.tpl", [
-            "pageTitle"       => $article["title"],
+            "pageTitle"       => $article->title,
             "article"         => $article,
-            "categories"      => $this->articles->findCategories((int) $article["id"]),
-            "relatedArticles" => $this->articles->findRelated((int) $article["id"]),
+            "categories"      => $this->articles->findCategories($article->id),
+            "relatedArticles" => $this->articles->findRelated($article->id)
         ]);
     }
     

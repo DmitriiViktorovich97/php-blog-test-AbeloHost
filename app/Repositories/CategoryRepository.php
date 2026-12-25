@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Models\Article;
+use App\Models\Category;
 use PDO;
 
 final class CategoryRepository
@@ -13,6 +15,8 @@ final class CategoryRepository
     /**
      * Возвращает категории с тремя последними опубликованными статьями.
      * Ранжирование в SQL позволяет получить данные одним запросом вместо N+1.
+     *
+     * @return Category[]
      */
     public function findWithLatestArticles(): array
     {
@@ -78,39 +82,38 @@ final class CategoryRepository
 
             if (!isset($categories[$categoryId]))
             {
-                $categories[$categoryId] = [
-                    "id"          => $categoryId,
-                    "name"        => $row["name"],
-                    "slug"        => $row["slug"],
-                    "description" => $row["description"],
-                    "articles"    => [],
-                ];
+                $categories[$categoryId] = new Category(
+                    id:          $categoryId,
+                    name:        (string) $row["name"],
+                    slug:        (string) $row["slug"],
+                    description: (string) $row["description"]
+                );
             }
 
             if ($row["article_id"] !== null) {
-                $categories[$categoryId]["articles"][] = [
-                    "id"           => (int) $row["article_id"],
-                    "title"        => $row["article_title"],
-                    "slug"         => $row["article_slug"],
-                    "description"  => $row["article_description"],
-                    "image"        => $row["article_image"],
-                    "published_at" => $row["article_published_at"],
-                    "views"        => (int) $row["article_views"],
-                ];
+                $categories[$categoryId]->articles[] = new Article(
+                    id:          (int) $row["article_id"],
+                    title:       (string) $row["article_title"],
+                    slug:        (string) $row["article_slug"],
+                    description: (string) $row["article_description"],
+                    image:       (string) $row["article_image"],
+                    publishedAt: (string) $row["article_published_at"],
+                    views:       (int) $row["article_views"]
+                );
             }
         }
 
         return array_values($categories);
     }
 
-    public function findBySlug(string $slug): ?array
+    public function findBySlug(string $slug): ?Category
     {
         $statement = $this->pdo->prepare(
             'SELECT id, name, slug, description FROM categories WHERE slug = :slug LIMIT 1'
         );
-
         $statement->execute(["slug" => $slug]);
         $category = $statement->fetch();
-        return $category ?: null;
+
+        return $category ? Category::fromArray($category) : null;
     }
 }

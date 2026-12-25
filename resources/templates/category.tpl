@@ -1,8 +1,8 @@
 {include file="partials/header.tpl"}
 <section class="page-heading">
     <a class="breadcrumb-link" href="/">← На главную</a>
-    <h1>{$category.name|escape}</h1>
-    <p>{$category.description|escape}</p>
+    <h1>{$category->name|escape}</h1>
+    <p>{$category->description|escape}</p>
 </section>
 <div class="listing-toolbar">
     <span>Статей: {$pagination.total}</span>
