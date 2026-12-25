@@ -1,7 +1,11 @@
 FROM mirror.gcr.io/library/php:8.3-apache
 
-# Устанавливаем расширение PDO MySQL и включаем поддержку .htaccess.
-RUN docker-php-ext-install pdo_mysql \
+# Устанавливаем системные зависимости и расширения PHP для работы с MySQL и ZIP-пакетами Composer.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libzip-dev unzip \
+    && docker-php-ext-install pdo_mysql zip \
+    && apt-get purge -y --auto-remove libzip-dev \
+    && rm -rf /var/lib/apt/lists/* \
     && a2enmod rewrite
 
 # Apache должен отдавать наружу только содержимое public/.
