@@ -3,12 +3,18 @@
 .env.*
 !.env.example
 
-# Зависимости Composer
+# Зависимости Composer и Node.js
 /vendor/
+/node_modules/
 
-# Кэш и журналы приложения
+# Скомпилированные ресурсы и временные файлы Smarty
+/public/assets/css/
 /storage/cache/*
 !/storage/cache/.gitkeep
+/storage/compile/*
+!/storage/compile/.gitkeep
+
+# Журналы приложения
 /storage/logs/*
 !/storage/logs/.gitkeep
 
