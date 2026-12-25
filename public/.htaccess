@@ -1,0 +1,7 @@
+# Все запросы, кроме существующих файлов и каталогов, передаём в index.php.
+Options -Indexes
+RewriteEngine On
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
