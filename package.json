@@ -1,0 +1,11 @@
+{
+    "name": "abelohost-blog-assets",
+    "private": true,
+    "scripts": {
+        "build": "sass resources/scss/app.scss public/assets/css/app.css --style=compressed",
+        "watch": "sass --watch resources/scss/app.scss:public/assets/css/app.css"
+    },
+    "devDependencies": {
+        "sass": "^1.83.0"
+    }
+}
