@@ -1,17 +1,17 @@
 FROM php:8.3-apache
 
-# Устанавливаем расширения PHP для работы с MySQL и включаем маршрутизацию Apache.
+# Устанавливаем расширение PDO MySQL и включаем поддержку .htaccess.
 RUN docker-php-ext-install pdo_mysql \
     && a2enmod rewrite
 
-# Настраиваем Apache так, чтобы публичной директорией проекта была public/.
+# Apache должен отдавать наружу только содержимое public/.
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
-RUN sed -ri 's!/var/www/html!$APACHE_DOCUMENT_ROOT!g' /etc/apache2/sites-available/*.conf \
-    && sed -ri 's!/var/www/!$APACHE_DOCUMENT_ROOT!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
+RUN sed -ri "s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g" /etc/apache2/sites-available/*.conf \
+    && sed -ri "s!/var/www/!${APACHE_DOCUMENT_ROOT}!g" /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 
 WORKDIR /var/www/html
 
-# Composer нужен только для установки PHP-зависимостей.
+# Composer используется внутри контейнера — устанавливать его в Windows не нужно.
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 COPY composer.json ./
@@ -19,7 +19,7 @@ RUN composer install --no-interaction --prefer-dist --no-progress
 
 COPY . .
 
-# Каталоги Smarty должны быть доступны пользователю Apache.
+# Smarty должен иметь право записывать скомпилированные шаблоны и кэш.
 RUN mkdir -p storage/cache storage/compile storage/logs \
     && chown -R www-data:www-data storage
 
