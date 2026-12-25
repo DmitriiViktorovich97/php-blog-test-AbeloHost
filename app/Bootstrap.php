@@ -10,6 +10,7 @@ use App\Controllers\HomeController;
 use App\Database\Connection;
 use App\Repositories\ArticleRepository;
 use App\Repositories\CategoryRepository;
+use App\Routing\Router;
 use Smarty\Smarty;
 use Throwable;
 
@@ -32,26 +33,27 @@ final class Bootstrap
             $categories = new CategoryRepository($pdo);
             $articles = new ArticleRepository($pdo);
 
-            $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-            $path = rtrim($path, '/') ?: '/';
+            $router = new Router();
 
-            if ($path === '/') {
+            $router->get('/', static function () use ($categories, $view): void {
                 (new HomeController($categories, $view))->index();
-                return;
-            }
+            });
 
-            if (preg_match('#^/category/([a-z0-9-]+)$#', $path, $matches)) {
-                (new CategoryController($categories, $articles, $view))->show($matches[1]);
-                return;
-            }
+            $router->get('/category/{slug}', static function (string $slug) use ($categories, $articles, $view): void {
+                (new CategoryController($categories, $articles, $view))->show($slug);
+            });
 
-            if (preg_match('#^/article/([a-z0-9-]+)$#', $path, $matches)) {
-                (new ArticleController($articles, $view))->show($matches[1]);
-                return;
-            }
+            $router->get('/article/{slug}', static function (string $slug) use ($articles, $view): void {
+                (new ArticleController($articles, $view))->show($slug);
+            });
 
-            http_response_code(404);
-            $view->render('404.tpl', ['pageTitle' => 'Страница не найдена']);
+            $router->dispatch(
+                $_SERVER['REQUEST_METHOD'] ?? 'GET',
+                $_SERVER['REQUEST_URI'] ?? '/',
+                static function () use ($view): void {
+                    $view->render('404.tpl', ['pageTitle' => 'Страница не найдена']);
+                }
+            );
         } catch (Throwable $exception) {
             error_log($exception->__toString());
             http_response_code(500);
