@@ -1,0 +1,11 @@
+/.git
+/.github
+/.idea
+/.vscode
+/vendor
+/node_modules
+/storage/cache/*
+/storage/compile/*
+/storage/logs/*
+.env
+*.log
