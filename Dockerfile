@@ -15,6 +15,10 @@ RUN sed -ri "s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g" /etc/apache2/sites-avail
 
 WORKDIR /var/www/html
 
+# При запуске подготавливаем права на storage после подключения bind mount.
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
 # Composer используется внутри контейнера — устанавливать его в Windows не нужно.
 COPY --from=mirror.gcr.io/library/composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -26,5 +30,7 @@ COPY . .
 # Smarty должен иметь право записывать скомпилированные шаблоны и кэш.
 RUN mkdir -p storage/cache storage/compile storage/logs \
     && chown -R www-data:www-data storage
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 
 EXPOSE 80
