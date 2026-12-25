@@ -1,2 +1,254 @@
-// Основные стили проекта. Здесь будут размещаться переопределения Bootstrap.
-$body-bg: #f5f7fa;
+$ink: #263d43;
+$teal: #285d68;
+$teal-dark: #214e58;
+$muted: #89979a;
+$line: #e8eeee;
+$paper: #ffffff;
+$page: #fbfcfc;
+
+:root {
+    color-scheme: light;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: $page;
+    color: $ink;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.site-header {
+    height: 58px;
+    background: $teal-dark;
+    box-shadow: 0 2px 8px rgba(25, 55, 61, .08);
+
+    .container {
+        height: 100%;
+        display: flex;
+        align-items: center;
+    }
+}
+
+.brand,
+.footer-brand {
+    color: #fff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -.5px;
+
+    span {
+        color: #b7d6d5;
+    }
+
+    &:hover {
+        color: #fff;
+    }
+}
+
+.blog-content {
+    padding-top: 42px;
+    padding-bottom: 52px;
+}
+
+.category-section {
+    margin-bottom: 47px;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 17px;
+    padding: 0 1px;
+
+    h2 {
+        margin: 0;
+        color: #344c51;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.15px;
+        line-height: 1.4;
+        text-transform: uppercase;
+    }
+}
+
+.view-all {
+    color: #78898c;
+    font-size: 10px;
+    letter-spacing: .2px;
+    text-transform: uppercase;
+    transition: color .2s ease;
+
+    span {
+        margin-left: 4px;
+    }
+
+    &:hover {
+        color: $teal;
+    }
+}
+
+.post-card {
+    height: 100%;
+    overflow: hidden;
+    background: $paper;
+}
+
+.post-image-link {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 1.55 / 1;
+    border-radius: 5px;
+    background: #e8eeee;
+}
+
+.post-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .35s ease;
+
+    .post-image-link:hover & {
+        transform: scale(1.035);
+    }
+}
+
+.post-body {
+    padding: 13px 2px 0;
+}
+
+.post-meta {
+    margin-bottom: 7px;
+    color: $muted;
+    font-size: 9px;
+    letter-spacing: .65px;
+    text-transform: uppercase;
+}
+
+.post-title {
+    margin: 0 0 8px;
+    color: #354c51;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+
+    a {
+        transition: color .2s ease;
+
+        &:hover {
+            color: $teal;
+        }
+    }
+}
+
+.post-excerpt {
+    display: -webkit-box;
+    overflow: hidden;
+    min-height: 57px;
+    margin: 0 0 11px;
+    color: #829093;
+    font-size: 11px;
+    line-height: 1.65;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid #a9c1c2;
+    color: $teal;
+    font-size: 10px;
+    font-weight: 700;
+    transition: color .2s ease, border-color .2s ease;
+
+    &:hover {
+        border-color: $teal-dark;
+        color: $teal-dark;
+    }
+}
+
+.site-footer {
+    min-height: 112px;
+    background: $teal-dark;
+    color: rgba(255, 255, 255, .76);
+}
+
+.footer-inner {
+    display: flex;
+    min-height: 112px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+
+    p {
+        margin: 0;
+        font-size: 10px;
+        text-align: center;
+    }
+}
+
+.footer-brand {
+    font-size: 16px;
+}
+
+.back-to-top {
+    color: #d3e2e2;
+    font-size: 10px;
+
+    &:hover {
+        color: #fff;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .blog-content {
+        padding-top: 30px;
+        padding-bottom: 36px;
+    }
+
+    .category-section {
+        margin-bottom: 36px;
+    }
+
+    .post-image-link {
+        aspect-ratio: 1.75 / 1;
+    }
+
+    .post-excerpt {
+        min-height: 0;
+    }
+
+    .footer-inner {
+        min-height: 100px;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding-top: 22px;
+        padding-bottom: 22px;
+
+        p {
+            order: 3;
+            width: 100%;
+        }
+    }
+}
